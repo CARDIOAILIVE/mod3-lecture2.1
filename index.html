@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lecture 2.1: Electronic Health Records (EHR) Integration - CAILP Module 3</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; line-height: 1.8; color: #333; background: linear-gradient(135deg, #5BC5F2 0%, #4A90E2 100%); padding: 20px; }
+        .container { max-width: 1200px; margin: 0 auto; background: white; border-radius: 15px; box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2); overflow: hidden; }
+        .header { background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%); color: white; padding: 40px; }
+        .header h1 { font-size: 2.2em; margin-bottom: 10px; }
+        .header .meta { font-size: 1.1em; opacity: 0.9; margin-top: 15px; }
+        .content { padding: 40px; }
+        .objectives { background: #E8F6FC; padding: 25px; border-radius: 10px; border-left: 5px solid #5BC5F2; margin-bottom: 30px; }
+        .objectives h2 { color: #1e3c72; margin-bottom: 15px; }
+        .objectives ul { list-style: none; padding-left: 0; }
+        .objectives li { padding: 8px 0 8px 25px; position: relative; }
+        .objectives li:before { content: "→"; position: absolute; left: 0; color: #5BC5F2; font-weight: bold; }
+        .section { margin: 40px 0; }
+        .section h2 { color: #1e3c72; font-size: 1.8em; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 3px solid #5BC5F2; }
+        .section h3 { color: #2a5298; font-size: 1.4em; margin-top: 25px; margin-bottom: 15px; }
+        .section h4 { color: #1e3c72; font-size: 1.2em; margin-top: 20px; margin-bottom: 10px; }
+        .info-box { background: #E8F6FC; border-left: 4px solid #5BC5F2; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .example-box { background: #F0F8F0; border-left: 4px solid #4CAF50; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .warning-box { background: #FFF3E0; border-left: 4px solid #FF9800; padding: 20px; margin: 20px 0; border-radius: 5px; }
+        .code-box { background: #F5F5F5; border: 1px solid #ddd; padding: 20px; margin: 20px 0; border-radius: 5px; font-family: 'Courier New', monospace; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin: 20px 0; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
+        table th { background: #1e3c72; color: white; padding: 15px; text-align: left; }
+        table td { padding: 12px 15px; border-bottom: 1px solid #ddd; }
+        table tr:hover { background: #F5F5F5; }
+        ul, ol { margin-left: 25px; margin-bottom: 15px; }
+        li { margin-bottom: 8px; }
+        .footer { background: #1e3c72; color: white; text-align: center; padding: 20px; }
+        .nav-buttons { display: flex; justify-content: space-between; margin-top: 40px; padding-top: 20px; border-top: 2px solid #E0E0E0; }
+        .btn { padding: 12px 25px; background: #5BC5F2; color: white; text-decoration: none; border-radius: 5px; font-weight: 600; transition: background 0.3s; }
+        .btn:hover { background: #4A90E2; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Lecture 2.1: Electronic Health Records (EHR) Integration</h1>
+            <div class="meta"><strong>Module 3, Week 2</strong> | Duration: 55 minutes | CAILP</div>
+        </div>
+
+        <div class="content">
+            <div class="objectives">
+                <h2>Learning Objectives</h2>
+                <ul>
+                    <li>Understand EHR system architecture and data models</li>
+                    <li>Master techniques for extracting structured and unstructured data from EHRs</li>
+                    <li>Learn integration strategies for AI applications with EHR systems</li>
+                    <li>Navigate privacy, security, and regulatory requirements (HIPAA, GDPR)</li>
+                    <li>Implement real-world EHR data pipelines for AI/ML workflows</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>1. Introduction to Electronic Health Records</h2>
+                
+                <h3>What is an EHR?</h3>
+                <p>An Electronic Health Record (EHR) is a digital version of a patient's comprehensive medical history, maintained by healthcare providers over time. Unlike simple digitized paper records, modern EHRs are:</p>
+                
+                <ul>
+                    <li><strong>Longitudinal:</strong> Track patient data across multiple encounters and years</li>
+                    <li><strong>Interoperable:</strong> Designed to share data across different healthcare settings</li>
+                    <li><strong>Structured & Unstructured:</strong> Contain both coded data and free-text clinical notes</li>
+                    <li><strong>Real-time:</strong> Updated continuously as care is delivered</li>
+                    <li><strong>Decision-Support Enabled:</strong> Support clinical workflows and alerts</li>
+                </ul>
+
+                <h3>EHR vs EMR vs PHR</h3>
+                <table>
+                    <tr>
+                        <th>Type</th>
+                        <th>Definition</th>
+                        <th>Scope</th>
+                        <th>Owner</th>
+                    </tr>
+                    <tr>
+                        <td><strong>EMR</strong> (Electronic Medical Record)</td>
+                        <td>Digital chart within one practice</td>
+                        <td>Single organization</td>
+                        <td>Healthcare provider</td>
+                    </tr>
+                    <tr>
+                        <td><strong>EHR</strong> (Electronic Health Record)</td>
+                        <td>Comprehensive record across providers</td>
+                        <td>Multiple organizations</td>
+                        <td>Healthcare system/Network</td>
+                    </tr>
+                    <tr>
+                        <td><strong>PHR</strong> (Personal Health Record)</td>
+                        <td>Patient-controlled health information</td>
+                        <td>Patient's entire health history</td>
+                        <td>Patient</td>
+                    </tr>
+                </table>
+
+                <div class="info-box">
+                    <strong>For AI Development:</strong> Most AI applications integrate with <strong>EHR systems</strong> because they provide comprehensive, longitudinal data across the care continuum—essential for training robust predictive models.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>2. EHR System Architecture</h2>
+
+                <h3>Major EHR Vendors</h3>
+                <p>Understanding the vendor landscape is crucial because each has different architectures and integration approaches:</p>
+
+                <table>
+                    <tr>
+                        <th>Vendor</th>
+                        <th>Market Share</th>
+                        <th>Primary Setting</th>
+                        <th>Integration Method</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Epic Systems</strong></td>
+                        <td>~31%</td>
+                        <td>Large hospitals, academic medical centers</td>
+                        <td>Epic Interconnect, FHIR APIs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Oracle Cerner</strong></td>
+                        <td>~25%</td>
+                        <td>Hospitals, government healthcare</td>
+                        <td>HL7, FHIR, Cerner APIs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Meditech</strong></td>
+                        <td>~16%</td>
+                        <td>Community hospitals</td>
+                        <td>HL7 interfaces</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Allscripts</strong></td>
+                        <td>~5%</td>
+                        <td>Physician practices, hospitals</td>
+                        <td>HL7, proprietary APIs</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Athenahealth</strong></td>
+                        <td>~3%</td>
+                        <td>Ambulatory care</td>
+                        <td>Cloud-based APIs</td>
+                    </tr>
+                </table>
+
+                <h3>Core EHR Components</h3>
+                
+                <div class="example-box">
+                    <h4>Typical EHR System Layers:</h4>
+                    <ol>
+                        <li><strong>Presentation Layer:</strong> Clinical user interface (web/desktop applications)</li>
+                        <li><strong>Application Layer:</strong> Business logic, clinical workflows, decision support</li>
+                        <li><strong>Integration Layer:</strong> HL7 interfaces, FHIR APIs, data exchange</li>
+                        <li><strong>Data Layer:</strong> Relational databases, data warehouses, BLOB storage</li>
+                        <li><strong>Infrastructure Layer:</strong> Servers, networks, security, backup systems</li>
+                    </ol>
+                </div>
+
+                <h3>Data Storage Models</h3>
+                
+                <h4>1. Relational Database Model</h4>
+                <p>Most EHRs use relational databases (Oracle, SQL Server, PostgreSQL) with complex schemas:</p>
+                
+                <div class="code-box">
+-- Example: Simplified EHR database schema
+PATIENTS (patient_id, mrn, first_name, last_name, dob, sex, ...)
+ENCOUNTERS (encounter_id, patient_id, date, type, provider_id, ...)
+DIAGNOSES (diagnosis_id, encounter_id, icd10_code, description, ...)
+MEDICATIONS (med_id, patient_id, drug_name, dose, start_date, end_date, ...)
+LAB_RESULTS (lab_id, patient_id, test_code, value, units, date, ...)
+VITALS (vital_id, encounter_id, bp_systolic, bp_diastolic, hr, temp, ...)
+CLINICAL_NOTES (note_id, encounter_id, note_type, note_text, provider_id, ...)
+                </div>
+
+                <h4>2. Document-Oriented Model</h4>
+                <p>Some modern EHRs use NoSQL databases (MongoDB, Couchbase) for flexibility:</p>
+                
+                <div class="code-box">
+{
+  "patient_id": "12345",
+  "mrn": "MRN-789012",
+  "demographics": {
+    "name": "John Doe",
+    "dob": "1975-06-15",
+    "sex": "M"
+  },
+  "encounters": [
+    {
+      "encounter_id": "ENC-001",
+      "date": "2024-01-15",
+      "type": "Office Visit",
+      "diagnoses": ["I10", "E11.9"],
+      "medications": [...],
+      "vitals": {...},
+      "notes": "Patient presents with..."
+    }
+  ]
+}
+                </div>
+
+                <div class="warning-box">
+                    <strong>Challenge:</strong> EHR database schemas are <strong>not standardized</strong> across vendors. Epic's database structure is completely different from Cerner's, requiring vendor-specific extraction logic.
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>3. Types of EHR Data</h2>
+
+                <h3>Structured Data</h3>
+                <p>Coded, discrete data elements that can be directly queried and analyzed:</p>
+
+                <table>
+                    <tr>
+                        <th>Data Type</th>
+                        <th>Examples</th>
+                        <th>Standard Codes</th>
+                        <th>AI Use Cases</th>
+                    </tr>
+                    <tr>
+                        <td>Demographics</td>
+                        <td>Age, sex, race, ethnicity</td>
+                        <td>—</td>
+                        <td>Risk stratification, cohort identification</td>
+                    </tr>
+                    <tr>
+                        <td>Diagnoses</td>
+                        <td>Diabetes, hypertension, cancer</td>
+                        <td>ICD-10, SNOMED CT</td>
+                        <td>Disease prediction, phenotyping</td>
+                    </tr>
+                    <tr>
+                        <td>Procedures</td>
+                        <td>Surgeries, imaging, tests</td>
+                        <td>CPT, ICD-10-PCS</td>
+                        <td>Outcome prediction, cost modeling</td>
+                    </tr>
+                    <tr>
+                        <td>Medications</td>
+                        <td>Drug name, dose, route, frequency</td>
+                        <td>RxNorm, NDC</td>
+                        <td>Adverse event detection, adherence</td>
+                    </tr>
+                    <tr>
+                        <td>Lab Results</td>
+                        <td>CBC, metabolic panel, troponin</td>
+                        <td>LOINC</td>
+                        <td>Diagnosis support, risk prediction</td>
+                    </tr>
+                    <tr>
+                        <td>Vital Signs</td>
+                        <td>BP, HR, temp, SpO2, weight</td>
+                        <td>LOINC, SNOMED CT</td>
+                        <td>Early warning systems, monitoring</td>
+                    </tr>
+                </table>
+
+                <h3>Semi-Structured Data</h3>
+                <ul>
+                    <li><strong>Clinical Notes:</strong> Free-text with some structure (templates, sections)</li>
+                    <li><strong>Radiology Reports:</strong> Narrative findings with impressions</li>
+                    <li><strong>Pathology Reports:</strong> Specimen descriptions, diagnoses</li>
+                    <li><strong>Discharge Summaries:</strong> Hospital course narratives</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Key Insight:</strong> Clinical notes contain ~80% of clinically relevant information but require Natural Language Processing (NLP) to extract. Structured data alone misses critical details like symptom severity, social history, and clinical reasoning.
+                </div>
+
+                <h3>Unstructured Data</h3>
+                <ul>
+                    <li><strong>Medical Images:</strong> X-rays, CT, MRI, ultrasound (DICOM format)</li>
+                    <li><strong>Waveforms:</strong> ECG, EEG (see Lecture 2.2 for DICOM)</li>
+                    <li><strong>Scanned Documents:</strong> PDFs of external records</li>
+                    <li><strong>Audio/Video:</strong> Telemedicine recordings (emerging)</li>
+                </ul>
+            </div>
+
+            <div class="section">
+                <h2>4. EHR Data Extraction Strategies</h2>
+
+                <h3>Method 1: Direct Database Access</h3>
+                <p><strong>Approach:</strong> Query the EHR's underlying database directly (read-only access)</p>
+
+                <div class="example-box">
+                    <h4>Pros:</h4>
+                    <ul>
+                        <li>Complete access to all data</li>
+                        <li>Fast queries for large datasets</li>
+                        <li>No API rate limits</li>
+                        <li>Can create complex joins across tables</li>
+                    </ul>
+                    
+                    <h4>Cons:</h4>
+                    <ul>
+                        <li>Requires deep knowledge of vendor-specific schema</li>
+                        <li>Schema changes with EHR updates</li>
+                        <li>May violate vendor support agreements</li>
+                        <li>Security/compliance challenges</li>
+                    </ul>
+                </div>
+
+                <div class="code-box">
+-- Example: Extract diabetic patients with recent HbA1c
+SELECT p.patient_id, p.mrn, p.name, l.test_date, l.result_value
+FROM patients p
+JOIN diagnoses d ON p.patient_id = d.patient_id
+JOIN lab_results l ON p.patient_id = l.patient_id
+WHERE d.icd10_code LIKE 'E11%'  -- Type 2 Diabetes
+  AND l.loinc_code = '4548-4'    -- HbA1c
+  AND l.test_date >= DATE_SUB(NOW(), INTERVAL 6 MONTH)
+ORDER BY l.test_date DESC;
+                </div>
+
+                <h3>Method 2: HL7 Interfaces</h3>
+                <p><strong>Approach:</strong> Receive real-time data feeds via HL7 v2 messages</p>
+
+                <div class="code-box">
+MSH|^~\&|EPIC|HOSPITAL|AI_SYSTEM|ML_LAB|20240115120000||ADT^A01|MSG12345|P|2.5
+EVN|A01|20240115120000
+PID|1||MRN123456||DOE^JOHN||19750615|M|||123 MAIN ST^^CITY^STATE^12345
+PV1|1|I|ICU^201^A|||^SMITH^JANE^MD||||MED||||ADM|A0|
+DG1|1||I10^Essential Hypertension^ICD10
+OBX|1|NM|8480-6^Systolic BP^LOINC||145|mm Hg|||||F
+                </div>
+
+                <div class="info-box">
+                    <strong>HL7 v2 Commonly Used Messages:</strong>
+                    <ul>
+                        <li><strong>ADT (Admit/Discharge/Transfer):</strong> Patient demographics, admissions</li>
+                        <li><strong>ORM (Order):</strong> Lab/radiology orders</li>
+                        <li><strong>ORU (Results):</strong> Lab results, vital signs</li>
+                        <li><strong>SIU (Scheduling):</strong> Appointments</li>
+                        <li><strong>MDM (Medical Document Management):</strong> Clinical notes</li>
+                    </ul>
+                </div>
+
+                <h3>Method 3: FHIR APIs</h3>
+                <p><strong>Approach:</strong> Modern RESTful APIs using FHIR (Fast Healthcare Interoperability Resources) standard</p>
+
+                <div class="code-box">
+# Example: Retrieve patient data via FHIR API
+import requests
+
+# FHIR base URL
+fhir_base = "https://hospital-ehr.org/fhir/r4"
+
+# Get patient by MRN
+patient_response = requests.get(
+    f"{fhir_base}/Patient?identifier=MRN123456",
+    headers={"Authorization": "Bearer <token>"}
+)
+
+patient = patient_response.json()
+
+# Get patient's conditions (diagnoses)
+conditions = requests.get(
+    f"{fhir_base}/Condition?patient={patient['id']}",
+    headers={"Authorization": "Bearer <token>"}
+).json()
+
+# Get observations (labs, vitals)
+observations = requests.get(
+    f"{fhir_base}/Observation?patient={patient['id']}&category=laboratory",
+    headers={"Authorization": "Bearer <token>"}
+).json()
+                </div>
+
+                <p><strong>Advantages of FHIR:</strong></p>
+                <ul>
+                    <li>Standardized across EHR vendors</li>
+                    <li>Modern web-based (JSON, REST)</li>
+                    <li>Mandated by regulation (21st Century Cures Act)</li>
+                    <li>Better for patient-facing applications</li>
+                </ul>
+
+                <div class="warning-box">
+                    <strong>Limitation:</strong> FHIR APIs may not expose <strong>all</strong> data elements available in the EHR database. Research applications often need direct database access or data warehouse extracts.
+                </div>
+
+                <h3>Method 4: Data Warehouse/Clinical Data Repository (CDR)</h3>
+                <p><strong>Approach:</strong> Use enterprise data warehouse built on top of EHR</p>
+
+                <div class="example-box">
+                    <h4>Common Platforms:</h4>
+                    <ul>
+                        <li><strong>Epic Clarity:</strong> Epic's reporting database (Oracle/SQL Server)</li>
+                        <li><strong>Cerner Discern Analytics:</strong> Cerner's analytics platform</li>
+                        <li><strong>i2b2:</strong> Open-source research data warehouse</li>
+                        <li><strong>OMOP CDM:</strong> Observational Medical Outcomes Partnership Common Data Model</li>
+                    </ul>
+                    
+                    <h4>Benefits for AI:</h4>
+                    <ul>
+                        <li>Pre-structured for analytics</li>
+                        <li>Historical data (years of records)</li>
+                        <li>Optimized for queries</li>
+                        <li>Often includes data quality checks</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>5. Privacy, Security, and Compliance</h2>
+
+                <h3>HIPAA Requirements</h3>
+                <p>The Health Insurance Portability and Accountability Act (HIPAA) governs use of Protected Health Information (PHI):</p>
+
+                <table>
+                    <tr>
+                        <th>HIPAA Rule</th>
+                        <th>Key Requirements</th>
+                        <th>Impact on AI Development</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Privacy Rule</strong></td>
+                        <td>Controls use/disclosure of PHI</td>
+                        <td>Need patient authorization or de-identification</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Security Rule</strong></td>
+                        <td>Safeguards for electronic PHI (ePHI)</td>
+                        <td>Encryption, access controls, audit logs required</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Breach Notification Rule</strong></td>
+                        <td>Notify patients of data breaches</td>
+                        <td>Incident response plans mandatory</td>
+                    </tr>
+                </table>
+
+                <h3>De-identification Strategies</h3>
+
+                <div class="info-box">
+                    <h4>HIPAA Safe Harbor Method:</h4>
+                    <p>Remove these 18 identifiers:</p>
+                    <ol>
+                        <li>Names</li>
+                        <li>Geographic subdivisions smaller than state (except first 3 digits of ZIP if >20,000 people)</li>
+                        <li>Dates (except year) related to individual</li>
+                        <li>Phone numbers</li>
+                        <li>Fax numbers</li>
+                        <li>Email addresses</li>
+                        <li>Social Security numbers</li>
+                        <li>Medical record numbers</li>
+                        <li>Health plan beneficiary numbers</li>
+                        <li>Account numbers</li>
+                        <li>Certificate/license numbers</li>
+                        <li>Vehicle identifiers and serial numbers</li>
+                        <li>Device identifiers and serial numbers</li>
+                        <li>Web URLs</li>
+                        <li>IP addresses</li>
+                        <li>Biometric identifiers</li>
+                        <li>Full-face photos</li>
+                        <li>Any other unique identifying number/code</li>
+                    </ol>
+                </div>
+
+                <div class="code-box">
+# Example: Python de-identification
+import re
+from datetime import datetime
+
+def deidentify_clinical_note(text):
+    """Basic de-identification of clinical notes"""
+    
+    # Remove names (simple pattern - use NER for production)
+    text = re.sub(r'\b[A-Z][a-z]+ [A-Z][a-z]+\b', '[NAME]', text)
+    
+    # Remove dates
+    text = re.sub(r'\d{1,2}/\d{1,2}/\d{2,4}', '[DATE]', text)
+    text = re.sub(r'\d{4}-\d{2}-\d{2}', '[DATE]', text)
+    
+    # Remove phone numbers
+    text = re.sub(r'\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}', '[PHONE]', text)
+    
+    # Remove email
+    text = re.sub(r'\S+@\S+\.\S+', '[EMAIL]', text)
+    
+    # Remove SSN
+    text = re.sub(r'\d{3}-\d{2}-\d{4}', '[SSN]', text)
+    
+    # Remove MRN patterns
+    text = re.sub(r'MRN[\s:]?\d+', '[MRN]', text)
+    
+    return text
+
+# Example usage
+note = "Patient John Smith (MRN: 123456) seen on 01/15/2024. Contact: (555) 123-4567"
+print(deidentify_clinical_note(note))
+# Output: "Patient [NAME] ([MRN]) seen on [DATE]. Contact: [PHONE]"
+                </div>
+
+                <div class="warning-box">
+                    <strong>Important:</strong> Simple regex-based de-identification is <strong>insufficient</strong> for production use. Use validated tools like:
+                    <ul>
+                        <li><strong>Philter:</strong> NLP-based de-identification</li>
+                        <li><strong>AWS Comprehend Medical:</strong> Cloud-based PHI detection</li>
+                        <li><strong>Microsoft Presidio:</strong> Open-source de-identification framework</li>
+                        <li><strong>spaCy with custom NER:</strong> Train models on clinical text</li>
+                    </ul>
+                </div>
+
+                <h3>Data Use Agreements (DUAs)</h3>
+                <p>Formal contracts governing use of EHR data for research/AI development:</p>
+
+                <div class="example-box">
+                    <h4>Key DUA Components:</h4>
+                    <ul>
+                        <li><strong>Purpose:</strong> Specific AI project description</li>
+                        <li><strong>Data Elements:</strong> Exactly which data fields are requested</li>
+                        <li><strong>Data Security:</strong> Encryption, access controls, storage location</li>
+                        <li><strong>Use Restrictions:</strong> Cannot re-identify, share, or use for other purposes</li>
+                        <li><strong>Data Destruction:</strong> Timeline for deletion after project completion</li>
+                        <li><strong>IRB Approval:</strong> Often required for research use</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>6. Building an EHR Data Pipeline for AI</h2>
+
+                <h3>Pipeline Architecture</h3>
+                
+                <div class="example-box">
+                    <h4>Typical Data Flow:</h4>
+                    <pre>
+EHR System → ETL Process → Data Lake/Warehouse → Feature Engineering → ML Model → Deployment
+                    </pre>
+                </div>
+
+                <h3>Step-by-Step Implementation</h3>
+
+                <h4>Step 1: Data Extraction</h4>
+                <div class="code-box">
+# Example: Extract patient cohort from Epic Clarity
+import pandas as pd
+import sqlalchemy
+
+# Connect to Epic Clarity database
+engine = sqlalchemy.create_engine(
+    'oracle://user:pass@clarity-db:1521/CLARITY'
+)
+
+# Define cohort: Type 2 diabetics with HbA1c in past year
+query = """
+SELECT 
+    p.PAT_ID,
+    p.PAT_MRN_ID as MRN,
+    p.BIRTH_DATE,
+    p.SEX_C,
+    dx.DIAGNOSIS_CODE,
+    lab.RESULT_TIME,
+    lab.ORD_VALUE as HbA1c
+FROM 
+    PATIENT p
+    JOIN PATIENT_DIAGNOSIS dx ON p.PAT_ID = dx.PAT_ID
+    JOIN ORDER_RESULTS lab ON p.PAT_ID = lab.PAT_ID
+WHERE 
+    dx.DIAGNOSIS_CODE LIKE 'E11%'
+    AND lab.COMPONENT_ID = 'HBA1C'
+    AND lab.RESULT_TIME >= ADD_MONTHS(SYSDATE, -12)
+"""
+
+df = pd.read_sql(query, engine)
+print(f"Extracted {len(df)} patient records")
+                </div>
+
+                <h4>Step 2: Data Transformation</h4>
+                <div class="code-box">
+import numpy as np
+from datetime import datetime
+
+# Calculate age
+df['age'] = df['BIRTH_DATE'].apply(
+    lambda x: (datetime.now() - x).days // 365
+)
+
+# Encode sex
+df['sex_encoded'] = df['SEX_C'].map({'M': 0, 'F': 1})
+
+# Convert HbA1c to numeric
+df['HbA1c_numeric'] = pd.to_numeric(df['HbA1c'], errors='coerce')
+
+# Create risk categories
+df['diabetes_control'] = pd.cut(
+    df['HbA1c_numeric'],
+    bins=[0, 6.5, 8.0, float('inf')],
+    labels=['Good', 'Fair', 'Poor']
+)
+
+# Handle missing values
+df.fillna({
+    'HbA1c_numeric': df['HbA1c_numeric'].median()
+}, inplace=True)
+                </div>
+
+                <h4>Step 3: Feature Engineering</h4>
+                <div class="code-box">
+# Example: Create temporal features
+df_sorted = df.sort_values(['PAT_ID', 'RESULT_TIME'])
+
+# Calculate HbA1c trend
+df_sorted['HbA1c_change'] = df_sorted.groupby('PAT_ID')['HbA1c_numeric'].diff()
+
+# Time since last test
+df_sorted['days_since_last'] = (
+    df_sorted.groupby('PAT_ID')['RESULT_TIME']
+    .diff()
+    .dt.total_seconds() / 86400
+)
+
+# Rolling average
+df_sorted['HbA1c_rolling_avg'] = (
+    df_sorted.groupby('PAT_ID')['HbA1c_numeric']
+    .rolling(window=3, min_periods=1)
+    .mean()
+    .reset_index(0, drop=True)
+)
+                </div>
+
+                <h4>Step 4: Model Training</h4>
+                <div class="code-box">
+from sklearn.model_selection import train_test_split
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.metrics import roc_auc_score
+
+# Define features and target
+features = ['age', 'sex_encoded', 'HbA1c_numeric', 
+            'HbA1c_change', 'days_since_last']
+target = 'poor_control'  # Binary: HbA1c > 8.0
+
+X = df_sorted[features].fillna(0)
+y = (df_sorted['HbA1c_numeric'] > 8.0).astype(int)
+
+# Train-test split
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+# Train model
+model = RandomForestClassifier(n_estimators=100, random_state=42)
+model.fit(X_train, y_train)
+
+# Evaluate
+y_pred_proba = model.predict_proba(X_test)[:, 1]
+auc = roc_auc_score(y_test, y_pred_proba)
+print(f"Model AUC: {auc:.3f}")
+                </div>
+
+                <h4>Step 5: Deployment Integration</h4>
+                <div class="code-box">
+# Example: Real-time prediction via FHIR API
+from flask import Flask, request, jsonify
+import joblib
+
+app = Flask(__name__)
+model = joblib.load('diabetes_risk_model.pkl')
+
+@app.route('/predict', methods=['POST'])
+def predict_diabetes_risk():
+    """Predict poor diabetes control from FHIR data"""
+    
+    # Receive FHIR Observation resource
+    fhir_data = request.json
+    
+    # Extract features
+    patient_id = fhir_data['subject']['reference']
+    hba1c_value = float(fhir_data['valueQuantity']['value'])
+    
+    # Get patient demographics from EHR API
+    patient_data = get_patient_demographics(patient_id)
+    
+    # Prepare features
+    features = {
+        'age': patient_data['age'],
+        'sex_encoded': patient_data['sex_encoded'],
+        'HbA1c_numeric': hba1c_value,
+        'HbA1c_change': calculate_hba1c_change(patient_id),
+        'days_since_last': calculate_days_since_last(patient_id)
+    }
+    
+    # Predict
+    risk_score = model.predict_proba([list(features.values())])[0][1]
+    
+    return jsonify({
+        'patient_id': patient_id,
+        'risk_score': float(risk_score),
+        'risk_category': 'High' if risk_score > 0.7 else 'Low',
+        'timestamp': datetime.now().isoformat()
+    })
+
+if __name__ == '__main__':
+    app.run(host='0.0.0.0', port=5000)
+                </div>
+            </div>
+
+            <div class="section">
+                <h2>7. Common Challenges and Solutions</h2>
+
+                <table>
+                    <tr>
+                        <th>Challenge</th>
+                        <th>Impact</th>
+                        <th>Solution</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Data Quality Issues</strong></td>
+                        <td>Missing values, errors, inconsistencies</td>
+                        <td>Data validation pipelines, outlier detection, imputation strategies</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Interoperability</strong></td>
+                        <td>Different codes/formats across systems</td>
+                        <td>Use standard terminologies (SNOMED, LOINC), OMOP CDM mapping</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Temporal Complexity</strong></td>
+                        <td>Time-varying data, irregular intervals</td>
+                        <td>LSTM/RNN models, time-aware features, interpolation</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Selection Bias</strong></td>
+                        <td>Not all patients have all tests</td>
+                        <td>Multiple imputation, inverse probability weighting</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Label Noise</strong></td>
+                        <td>Diagnosis codes may be inaccurate</td>
+                        <td>Use validated phenotyping algorithms, NLP on notes</td>
+                    </tr>
+                </table>
+            </div>
+
+            <div class="section">
+                <h2>Summary and Key Takeaways</h2>
+                <ul>
+                    <li><strong>EHRs are complex systems</strong> with structured, semi-structured, and unstructured data</li>
+                    <li><strong>Multiple integration methods exist</strong>: direct database access, HL7, FHIR APIs, data warehouses</li>
+                    <li><strong>Data extraction strategy</strong> depends on use case, vendor, and organizational constraints</li>
+                    <li><strong>Privacy and security are paramount</strong>: HIPAA compliance, de-identification, DUAs required</li>
+                    <li><strong>Data quality challenges are significant</strong> and must be addressed systematically</li>
+                    <li><strong>FHIR is the future</strong> but may not provide complete access to all data elements</li>
+                    <li><strong>Production deployment</strong> requires integration with clinical workflows and EHR systems</li>
+                </ul>
+
+                <div class="info-box">
+                    <strong>Next Steps:</strong> In the next lecture, we'll dive into <strong>DICOM standards</strong> and medical imaging data—critical for radiology and cardiology AI applications.
+                </div>
+            </div>
+
+            <div class="nav-buttons">
+                <a href="https://mod3-index.vercel.app/" class="btn">← Back to Module Index</a>
+                <a href="#" class="btn">Next Lecture: DICOM Standards →</a>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>CAILP Module 3: AI Technology Deep Dive & Data Science</p>
+            <p>Lecture 2.1: Electronic Health Records (EHR) Integration</p>
+        </div>
+    </div>
+</body>
+</html>
